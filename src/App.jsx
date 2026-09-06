@@ -277,6 +277,9 @@ function App() {
 
     if (error) {
       console.error("Error adding event:", error);
+      alert(
+        "Could not save this activity. Check your connection and try again.",
+      );
       return;
     }
 
@@ -323,6 +326,9 @@ function App() {
 
     if (error) {
       console.error("Error deleting event:", error);
+      alert(
+        "Could not delete this activity. Check your connection and try again.",
+      );
       return;
     }
 
@@ -342,6 +348,9 @@ function App() {
 
       if (error) {
         console.error("Error loading events:", error);
+        alert(
+          "Could not load the trip plan. Check your connection and refresh the page.",
+        );
       } else {
         const formattedEvents = data.map((event) => ({
           id: event.id,

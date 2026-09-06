@@ -1749,6 +1749,8 @@ button {
   }
 
   .postcard-hint {
+    left: auto;
+    top: auto;
     right: 12px;
     bottom: 10px;
 
@@ -1758,6 +1760,7 @@ button {
     font-size: 8px;
     font-weight: 700;
 
+    transform: none;
     opacity: 0.85;
   }
 
