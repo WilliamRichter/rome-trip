@@ -223,6 +223,26 @@ function App() {
       .sort((a, b) => a.startTime.localeCompare(b.startTime));
   }, [allEvents, selectedDate]);
 
+  // Info notes (arrivals/departures) and activities are different types of
+  // items, but they should always appear interleaved in one chronological list.
+  const dayTimeline = useMemo(() => {
+    const infoItems = dayInfo.map((info) => ({
+      kind: "info",
+      sortTime: info.time,
+      data: info,
+    }));
+
+    const activityItems = dayEvents.map((event) => ({
+      kind: "activity",
+      sortTime: event.startTime,
+      data: event,
+    }));
+
+    return [...infoItems, ...activityItems].sort((a, b) =>
+      a.sortTime.localeCompare(b.sortTime),
+    );
+  }, [dayInfo, dayEvents]);
+
   function handleFormChange(event) {
     const { name, value } = event.target;
 
@@ -842,9 +862,15 @@ function App() {
                 {addActivityOpen ? "Cancel" : "+ Add activity"}
               </button>
 
-              {dayInfo.length > 0 && (
-                <div className="day-notes">
-                  {dayInfo.map((info) => {
+              <div className="events">
+                {dayTimeline.length === 0 && (
+                  <div className="empty">Nothing planned yet.</div>
+                )}
+
+                {dayTimeline.map((item) => {
+                  if (item.kind === "info") {
+                    const info = item.data;
+
                     const mappedLocation = staticPlaces.find((place) => {
                       const detailText = info.detail.toLowerCase();
                       const placeName = place.name.toLowerCase();
@@ -861,7 +887,7 @@ function App() {
                       : info.detail;
 
                     return (
-                      <div className="day-note" key={info.id}>
+                      <div className="day-note" key={`info-${info.id}`}>
                         <div className="day-note-time">{info.time}</div>
 
                         <div className="day-note-body">
@@ -887,137 +913,137 @@ function App() {
                         </div>
                       </div>
                     );
-                  })}
-                </div>
-              )}
+                  }
 
-              <div className="events">
-                {dayEvents.length === 0 && (
-                  <div className="empty">Nothing planned yet.</div>
-                )}
+                  const event = item.data;
 
-                {dayEvents.map((event) => (
-                  <div
-                    className={
-                      selectedEvent === event.id
-                        ? "event-card selected"
-                        : "event-card"
-                    }
-                    key={event.id}
-                    onClick={() => setSelectedEvent(event.id)}
-                  >
-                    <div className="event-time">{event.startTime}</div>
+                  return (
+                    <div
+                      className={
+                        selectedEvent === event.id
+                          ? "event-card selected"
+                          : "event-card"
+                      }
+                      key={`activity-${event.id}`}
+                      onClick={() => setSelectedEvent(event.id)}
+                    >
+                      <div className="event-time">{event.startTime}</div>
 
-                    <div className="event-symbol">
-                      {categorySymbols[event.category] || "○"}
-                    </div>
+                      <div className="event-symbol">
+                        {categorySymbols[event.category] || "○"}
+                      </div>
 
-                    <div className="event-details">
-                      <h3>{event.name}</h3>
+                      <div className="event-details">
+                        <h3>{event.name}</h3>
 
-                      <p>{event.locationName}</p>
-                      {event.address && (
-                        <p className="event-address">{event.address}</p>
-                      )}
+                        <p>{event.locationName}</p>
+                        {event.address && (
+                          <p className="event-address">{event.address}</p>
+                        )}
 
-                      <div
-                        className={`event-actions ${
-                          event.websiteUrl ? "has-website" : "maps-only"
-                        }`}
-                      >
-                        <a
-                          className="event-link"
-                          href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-                            `${event.locationName} ${event.address || ""}`,
-                          )}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          onClick={(clickEvent) => clickEvent.stopPropagation()}
+                        <div
+                          className={`event-actions ${
+                            event.websiteUrl ? "has-website" : "maps-only"
+                          }`}
                         >
-                          Open in Maps ↗
-                        </a>
-
-                        {event.websiteUrl && (
                           <a
                             className="event-link"
-                            href={event.websiteUrl}
+                            href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+                              `${event.locationName} ${event.address || ""}`,
+                            )}`}
                             target="_blank"
                             rel="noopener noreferrer"
                             onClick={(clickEvent) =>
                               clickEvent.stopPropagation()
                             }
                           >
-                            Website ↗
+                            Open in Maps ↗
                           </a>
+
+                          {event.websiteUrl && (
+                            <a
+                              className="event-link"
+                              href={event.websiteUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              onClick={(clickEvent) =>
+                                clickEvent.stopPropagation()
+                              }
+                            >
+                              Website ↗
+                            </a>
+                          )}
+                        </div>
+                      </div>
+                      <div className="event-menu-wrapper">
+                        <button
+                          type="button"
+                          className="event-menu-button"
+                          onClick={(clickEvent) => {
+                            clickEvent.stopPropagation();
+
+                            setOpenEventMenu((current) =>
+                              current === event.id ? null : event.id,
+                            );
+                          }}
+                        >
+                          •••
+                        </button>
+
+                        {openEventMenu === event.id && (
+                          <div
+                            className="event-menu"
+                            onClick={(clickEvent) =>
+                              clickEvent.stopPropagation()
+                            }
+                          >
+                            <button
+                              type="button"
+                              className="event-menu-item"
+                              onClick={() => {
+                                setEditingEventId(event.id);
+
+                                setForm({
+                                  name: event.name,
+                                  category: event.category,
+                                  startTime: event.startTime,
+                                  locationName: event.locationName,
+                                  address: event.address || "",
+                                  websiteUrl: event.websiteUrl || "",
+                                  latitude: event.latitude,
+                                  longitude: event.longitude,
+                                });
+
+                                setAddActivityOpen(true);
+                                setOpenEventMenu(null);
+                              }}
+                            >
+                              Edit activity
+                            </button>
+
+                            <button
+                              type="button"
+                              className="event-menu-item event-menu-delete"
+                              onClick={() => {
+                                const confirmed = window.confirm(
+                                  `Delete "${event.name}"?`,
+                                );
+
+                                if (confirmed) {
+                                  handleDeleteEvent(event.id);
+                                }
+
+                                setOpenEventMenu(null);
+                              }}
+                            >
+                              Delete activity
+                            </button>
+                          </div>
                         )}
                       </div>
                     </div>
-                    <div className="event-menu-wrapper">
-                      <button
-                        type="button"
-                        className="event-menu-button"
-                        onClick={(clickEvent) => {
-                          clickEvent.stopPropagation();
-
-                          setOpenEventMenu((current) =>
-                            current === event.id ? null : event.id,
-                          );
-                        }}
-                      >
-                        •••
-                      </button>
-
-                      {openEventMenu === event.id && (
-                        <div
-                          className="event-menu"
-                          onClick={(clickEvent) => clickEvent.stopPropagation()}
-                        >
-                          <button
-                            type="button"
-                            className="event-menu-item"
-                            onClick={() => {
-                              setEditingEventId(event.id);
-
-                              setForm({
-                                name: event.name,
-                                category: event.category,
-                                startTime: event.startTime,
-                                locationName: event.locationName,
-                                address: event.address || "",
-                                websiteUrl: event.websiteUrl || "",
-                                latitude: event.latitude,
-                                longitude: event.longitude,
-                              });
-
-                              setAddActivityOpen(true);
-                              setOpenEventMenu(null);
-                            }}
-                          >
-                            Edit activity
-                          </button>
-
-                          <button
-                            type="button"
-                            className="event-menu-item event-menu-delete"
-                            onClick={() => {
-                              const confirmed = window.confirm(
-                                `Delete "${event.name}"?`,
-                              );
-
-                              if (confirmed) {
-                                handleDeleteEvent(event.id);
-                              }
-
-                              setOpenEventMenu(null);
-                            }}
-                          >
-                            Delete activity
-                          </button>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
 
               {addActivityOpen && (
