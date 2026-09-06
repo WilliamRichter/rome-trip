@@ -703,9 +703,22 @@ function App() {
                 (arrival) => arrival.date === day.date,
               );
 
-              const eventsForDay = allEvents
-                .filter((event) => event.date === day.date)
-                .sort((a, b) => a.startTime.localeCompare(b.startTime));
+              const eventsForDay = allEvents.filter(
+                (event) => event.date === day.date,
+              );
+
+              const timelineForDay = [
+                ...arrivalsForDay.map((arrival) => ({
+                  kind: "info",
+                  sortTime: arrival.time,
+                  data: arrival,
+                })),
+                ...eventsForDay.map((event) => ({
+                  kind: "activity",
+                  sortTime: event.startTime,
+                  data: event,
+                })),
+              ].sort((a, b) => a.sortTime.localeCompare(b.sortTime));
 
               return (
                 <button
@@ -733,51 +746,59 @@ function App() {
                       </div>
                     )}
 
-                    {/* Logistics: arrivals / departures / good-to-know */}
-                    {arrivalsForDay.map((arrival) => (
-                      <div
-                        key={arrival.id}
-                        className="overview-item overview-logistics"
-                      >
-                        <span className="overview-time">{arrival.time}</span>
+                    {/* Logistics info notes and activities, interleaved chronologically */}
+                    {timelineForDay.map((item) => {
+                      if (item.kind === "info") {
+                        const arrival = item.data;
 
-                        <div className="overview-item-content">
-                          <div className="overview-item-meta">
-                            <span className="overview-tag overview-tag-logistics">
-                              Info
+                        return (
+                          <div
+                            key={`info-${arrival.id}`}
+                            className="overview-item overview-logistics"
+                          >
+                            <span className="overview-time">
+                              {arrival.time}
                             </span>
-                            <strong>{arrival.people}</strong>
+
+                            <div className="overview-item-content">
+                              <div className="overview-item-meta">
+                                <span className="overview-tag overview-tag-logistics">
+                                  Info
+                                </span>
+                                <strong>{arrival.people}</strong>
+                              </div>
+                              <span>{arrival.detail}</span>
+                            </div>
                           </div>
-                          <span>{arrival.detail}</span>
+                        );
+                      }
+
+                      const event = item.data;
+
+                      return (
+                        <div
+                          key={`activity-${event.id}`}
+                          className="overview-item overview-activity"
+                        >
+                          <span className="overview-time">
+                            {event.startTime}
+                          </span>
+
+                          <span className="overview-event-symbol">
+                            {categorySymbols[event.category] || "○"}
+                          </span>
+
+                          <div className="overview-item-content">
+                            <strong>{event.name}</strong>
+                            <span>{event.locationName}</span>
+                          </div>
                         </div>
-                      </div>
-                    ))}
+                      );
+                    })}
 
-                    {/* Planned activities from Supabase */}
-                    {eventsForDay.map((event) => (
-                      <div
-                        key={event.id}
-                        className="overview-item overview-activity"
-                      >
-                        <span className="overview-time">{event.startTime}</span>
-
-                        <span className="overview-event-symbol">
-                          {categorySymbols[event.category] || "○"}
-                        </span>
-
-                        <div className="overview-item-content">
-                          <strong>{event.name}</strong>
-                          <span>{event.locationName}</span>
-                        </div>
-                      </div>
-                    ))}
-
-                    {arrivalsForDay.length === 0 &&
-                      eventsForDay.length === 0 && (
-                        <div className="overview-empty">
-                          Nothing planned yet.
-                        </div>
-                      )}
+                    {timelineForDay.length === 0 && (
+                      <div className="overview-empty">Nothing planned yet.</div>
+                    )}
                   </div>
 
                   <div className="overview-arrow">→</div>
