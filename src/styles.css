@@ -322,6 +322,24 @@ button {
   padding: 55px 6vw 80px;
 }
 
+.overview-plans-intro {
+  margin-bottom: 35px;
+}
+
+.overview-plans-intro h2 {
+  margin: 0 0 10px;
+
+  color: #24211d;
+  font-family: Georgia, serif;
+  font-size: 30px;
+  font-weight: 400;
+}
+
+.overview-plans-intro p {
+  margin: 0;
+  line-height: 1.5;
+}
+
 .overview-heading {
   margin-bottom: 35px;
 }
@@ -402,10 +420,6 @@ button {
 
   font-family: Georgia, serif;
   font-size: 18px;
-}
-
-.overview-owner {
-  font-size: 13px;
 }
 
 .overview-time {
@@ -555,7 +569,7 @@ button {
 
 .postcard {
   width: min(900px, 100%);
-  height: 560px;
+  aspect-ratio: 3 / 2;
 
   margin: 0 auto 60px;
 
@@ -564,8 +578,6 @@ button {
   opacity: 0;
   transform: translateY(-42vh) scale(0.78) rotateX(20deg);
   animation: postcard-drop-in 3.8s cubic-bezier(0.16, 0.7, 0.18, 1) forwards;
-
-  cursor: pointer;
 }
 
 @keyframes postcard-drop-in {
@@ -594,12 +606,6 @@ button {
   height: 100%;
 
   transform-style: preserve-3d;
-
-  transition: transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-.postcard.flipped .postcard-inner {
-  transform: rotateY(180deg);
 }
 
 /* =========================================================
@@ -692,20 +698,6 @@ button {
   object-fit: cover;
 }
 
-.postcard-front::after {
-  content: "";
-
-  position: absolute;
-
-  inset: 0;
-
-  background: linear-gradient(
-    to top,
-    rgba(0, 0, 0, 0.45),
-    rgba(0, 0, 0, 0.05) 60%
-  );
-}
-
 .postcard-front-title {
   position: absolute;
 
@@ -734,35 +726,6 @@ button {
     0 0 12px rgba(255, 220, 140, 0.5);
 
   white-space: nowrap;
-}
-
-.postcard-hint {
-  position: absolute;
-
-  left: 50%;
-  top: 18%;
-
-  z-index: 4;
-
-  padding: 10px 16px;
-
-  border: 1px solid rgba(255, 241, 199, 0.8);
-  border-radius: 999px;
-
-  background: rgba(212, 175, 92, 0.9);
-  color: #1f1a17;
-
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-
-  transform: translate(-50%, -50%);
-  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.18);
-}
-
-.postcard.flipped .postcard-front {
-  visibility: hidden;
 }
 
 /* =========================================================
@@ -1037,58 +1000,6 @@ button {
 }
 
 /* =========================================================
-   POSTCARD COUNTDOWN
-   ========================================================= */
-
-.postcard-countdown {
-  position: static;
-
-  margin-top: 2px;
-  margin-bottom: 12px;
-
-  color: #24211d;
-
-  text-align: center;
-}
-
-.countdown-numbers {
-  display: flex;
-  justify-content: center;
-  gap: 22px;
-
-  width: 100%;
-}
-
-.countdown-numbers div {
-  text-align: center;
-}
-
-.countdown-numbers strong {
-  display: block;
-
-  font-family: Georgia, serif;
-  font-size: 22px;
-  font-weight: 400;
-}
-
-.countdown-numbers span {
-  display: block;
-
-  margin-top: 1px;
-
-  color: #24211d;
-
-  font-size: 8px;
-  font-weight: 700;
-  line-height: 1;
-
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-
-  opacity: 1;
-}
-
-/* =========================================================
    DETAIL NAVIGATION
    ========================================================= */
 
@@ -1225,12 +1136,6 @@ button {
   font-weight: 400;
 
   white-space: nowrap;
-}
-
-.owner {
-  font-size: 13px;
-
-  opacity: 0.55;
 }
 
 .event-actions {
@@ -1573,16 +1478,6 @@ button {
 
   /* Postcard */
 
-  .postcard {
-    height: 240px;
-
-    transition: height 0.6s ease;
-  }
-
-  .postcard.flipped {
-    height: 1060px;
-  }
-
   .postcard-front-title {
     top: 20px;
 
@@ -1677,20 +1572,6 @@ button {
     text-align: center;
   }
 
-  .countdown-numbers {
-    justify-content: center;
-
-    gap: 10px;
-  }
-
-  .countdown-numbers strong {
-    font-size: 16px;
-  }
-
-  .countdown-numbers span {
-    font-size: 7px;
-  }
-
   /* Day navigation */
 
   .day-selector {
@@ -1718,10 +1599,6 @@ button {
     display: block;
   }
 
-  .owner {
-    margin-top: 10px;
-  }
-
   .event-card {
     grid-template-columns: 52px 30px 1fr auto;
     position: relative;
@@ -1747,22 +1624,6 @@ button {
     height: 430px;
 
     min-height: 430px;
-  }
-
-  .postcard-hint {
-    left: auto;
-    top: auto;
-    right: 12px;
-    bottom: 10px;
-
-    padding: 5px 8px;
-    border-radius: 999px;
-
-    font-size: 8px;
-    font-weight: 700;
-
-    transform: none;
-    opacity: 0.85;
   }
 
   .overview-map {
@@ -2172,105 +2033,6 @@ button {
   font-weight: 600;
 
   color: #963c32;
-}
-
-.day-hosts {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-
-.host-portraits {
-  display: flex;
-  align-items: center;
-  background: transparent;
-}
-
-.host-portrait {
-  width: 54px;
-  height: 54px;
-
-  object-fit: contain;
-
-  background: transparent;
-  border: none;
-  border-radius: 0;
-
-  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.18));
-}
-
-.host-portrait:first-child {
-  margin-left: 0;
-  transform: rotate(-6deg);
-}
-
-.host-portrait:nth-child(2) {
-  transform: rotate(5deg);
-}
-
-.hosts-5 {
-  display: grid;
-  grid-template-columns: repeat(6, 22px);
-  grid-template-rows: repeat(2, 38px);
-
-  align-items: center;
-  justify-content: center;
-
-  width: 132px;
-}
-
-/* Two people on top */
-.hosts-5 .host-portrait:nth-child(1) {
-  grid-column: 2 / span 2;
-  grid-row: 1;
-}
-
-.hosts-5 .host-portrait:nth-child(2) {
-  grid-column: 4 / span 2;
-  grid-row: 1;
-}
-
-/* Three people underneath */
-.hosts-5 .host-portrait:nth-child(3) {
-  grid-column: 1 / span 2;
-  grid-row: 2;
-}
-
-.hosts-5 .host-portrait:nth-child(4) {
-  grid-column: 3 / span 2;
-  grid-row: 2;
-}
-
-.hosts-5 .host-portrait:nth-child(5) {
-  grid-column: 5 / span 2;
-  grid-row: 2;
-}
-
-.hosts-5 .host-portrait {
-  width: 44px;
-  height: 44px;
-
-  margin-left: 0;
-}
-
-.hosts-5 .host-portrait:nth-child(1) {
-  transform: rotate(-8deg);
-}
-
-.hosts-5 .host-portrait:nth-child(2) {
-  transform: rotate(6deg);
-}
-
-.hosts-5 .host-portrait:nth-child(3) {
-  transform: rotate(-5deg);
-}
-
-.hosts-5 .host-portrait:nth-child(4) {
-  transform: rotate(7deg);
-}
-
-.hosts-5 .host-portrait:nth-child(5) {
-  transform: rotate(-6deg);
 }
 
 .map-marker-inner {

@@ -3,81 +3,31 @@ export const tripDays = [
     date: "2026-12-30",
     shortDate: "30",
     weekday: "WED",
-    owners: ["Person B"],
     description: "Arrival day - settling in 🛬",
-    showHost: false,
   },
   {
     date: "2026-12-31",
     shortDate: "31",
     weekday: "THU",
-    owners: [
-      {
-        name: "William",
-        image: "/images/hosts/william.png",
-      },
-      {
-        name: "Paula",
-        image: "/images/hosts/paula.png",
-      },
-    ],
     description: "New Year's Eve 🍾 🎆",
-    showHost: true,
   },
   {
     date: "2027-01-01",
     shortDate: "01",
     weekday: "FRI",
-    owners: [
-      {
-        name: "Stella",
-        image: "/images/hosts/stella.png",
-      },
-      {
-        name: "Alice",
-        image: "/images/hosts/alice.png",
-      },
-      {
-        name: "Matteo",
-        image: "/images/hosts/matteo.png",
-      },
-      {
-        name: "Leonardo",
-        image: "/images/hosts/leonardo.png",
-      },
-      {
-        name: "Gaia",
-        image: "/images/hosts/gaia.png",
-      },
-    ],
-
-    hostLabel: "Stella + the Franco Richters",
     description: "New Year's Day 🌅",
-    showHost: true,
   },
   {
     date: "2027-01-02",
     shortDate: "02",
     weekday: "SAT",
-    owners: [
-      {
-        name: "Kilian",
-        image: "/images/hosts/kilian.png",
-      },
-      {
-        name: "Jordana",
-        image: "/images/hosts/jordana.png",
-      },
-    ],
     description: "Mom's / Nonna's / Mother-in-law's birthday! 🎂",
   },
   {
     date: "2027-01-03",
     shortDate: "03",
     weekday: "SUN",
-    owners: ["Person F"],
     description: "Departure day 🛫",
-    showHost: false,
   },
 ];
 

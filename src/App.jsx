@@ -16,7 +16,6 @@ function App() {
   const [selectedEvent, setSelectedEvent] = useState(null);
   const [allEvents, setAllEvents] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [postcardFlipped, setPostcardFlipped] = useState(false);
   const [gateFlipped, setGateFlipped] = useState(false);
   const [revealStarted, setRevealStarted] = useState(false);
   const [isUnlocked, setIsUnlocked] = useState(() => {
@@ -59,12 +58,6 @@ function App() {
   const [passwordInput, setPasswordInput] = useState("");
   const [passwordError, setPasswordError] = useState("");
   const [showRevealTitle, setShowRevealTitle] = useState(false);
-  const [countdown, setCountdown] = useState({
-    days: 0,
-    hours: 0,
-    minutes: 0,
-    seconds: 0,
-  });
   const [addActivityOpen, setAddActivityOpen] = useState(false);
   const [openEventMenu, setOpenEventMenu] = useState(null);
 
@@ -466,38 +459,6 @@ function App() {
     return () => window.clearTimeout(timer);
   }, [addActivityOpen, editingEventId]);
 
-  useEffect(() => {
-    const tripStart = new Date("2026-12-30T00:00:00+01:00");
-
-    function updateCountdown() {
-      const now = new Date();
-      const difference = tripStart - now;
-
-      if (difference <= 0) {
-        setCountdown({
-          days: 0,
-          hours: 0,
-          minutes: 0,
-          seconds: 0,
-        });
-        return;
-      }
-
-      setCountdown({
-        days: Math.floor(difference / (1000 * 60 * 60 * 24)),
-        hours: Math.floor((difference / (1000 * 60 * 60)) % 24),
-        minutes: Math.floor((difference / (1000 * 60)) % 60),
-        seconds: Math.floor((difference / 1000) % 60),
-      });
-    }
-
-    updateCountdown();
-
-    const timer = setInterval(updateCountdown, 1000);
-
-    return () => clearInterval(timer);
-  }, []);
-
   const revealPhrase = "All roads lead to...".split("");
 
   if (showRevealTitle) {
@@ -555,122 +516,11 @@ function App() {
     <div className="app">
       {viewMode === "overview" ? (
         <main className="overview">
-          <div className="postcard-intro-heading">All roads lead to...</div>
-          <div
-            className={`postcard ${postcardFlipped ? "flipped" : ""}`}
-            onClick={() => setPostcardFlipped((current) => !current)}
-          >
+          <div className="postcard">
             <div className="postcard-inner">
               <div className="postcard-front">
                 <img src="/images/rome-postcard.jpg" alt="Family in Rome" />
-
                 <div className="postcard-front-title">ROMA 2026 / 2027</div>
-
-                <div
-                  className="postcard-hint"
-                  aria-label="Turn the postcard over"
-                >
-                  Tap to turn
-                </div>
-              </div>
-
-              <div className="postcard-back">
-                <div className="postcard-message">
-                  <p className="postcard-opening">
-                    ...or at least that's what they say.
-                  </p>
-
-                  <p>
-                    They also say Rome wasn't built in a day. They say a lot of
-                    things. You choose what to believe.
-                  </p>
-
-                  <p>
-                    What is certain, however, is that from 30 December 2026 to 3
-                    January 2027, the city of Rome will find itself confronted
-                    with a previously unseen combination of individuals. Let's
-                    call them{" "}
-                    <span className="group-name">
-                      Dieden Franco Richter &amp; Friends
-                    </span>{" "}
-                    for now. And you, being a member of this group, are DEARLY
-                    invited.
-                  </p>
-
-                  <p className="postcard-stats">
-                    5 days. 11 people. 8 languages. 1 birthday.
-                  </p>
-
-                  <p>
-                    What a group! And in true Roman democratic fashion, everyone
-                    has been assigned a day and with it, absolute authority over
-                    what we do. Find your day below and add your activities once
-                    you've decided how we'll spend it!
-                  </p>
-
-                  <p className="postcard-remember">
-                    <strong>E RICORDATI:</strong>
-                    <br />
-                    Quando sei a Roma, fai come i romani!
-                    <br />
-                    Ti vedrò tra...
-                  </p>
-
-                  <div className="postcard-countdown">
-                    <div className="countdown-numbers">
-                      <div>
-                        <strong>{countdown.days}</strong>
-                        <span>days</span>
-                      </div>
-
-                      <div>
-                        <strong>{countdown.hours}</strong>
-                        <span>hours</span>
-                      </div>
-
-                      <div>
-                        <strong>{countdown.minutes}</strong>
-                        <span>min</span>
-                      </div>
-
-                      <div>
-                        <strong>{countdown.seconds}</strong>
-                        <span>sec</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="postcard-address">
-                  <div className="postcard-stamp">
-                    <img
-                      src="/images/rome-stamp.png"
-                      alt="Roma postage stamp"
-                    />
-                  </div>
-
-                  <div className="invite-block">
-                    <div className="invite-intro">
-                      <span>THIS INVITATION IS</span>
-                      <span>EXTENDED TO</span>
-                    </div>
-
-                    <div className="invite-recipient">
-                      An Honorary Member of
-                      <br />
-                      Dieden Franco Richter &amp; Friends
-                    </div>
-
-                    <div className="invite-divider">
-                      <span>❧</span>
-                    </div>
-
-                    <div className="invite-destination">
-                      <strong>Rome, Italy</strong>
-                      <span>30 Dec 2026 — 3 Jan 2027</span>
-                    </div>
-                  </div>
-                </div>
               </div>
             </div>
           </div>
@@ -692,6 +542,10 @@ function App() {
               </div>
             </div>
           </section>
+          <div className="overview-plans-intro">
+            <h2>A few ideas for the trip</h2>
+            <p>Here are some things some of us have in mind for the trip.</p>
+          </div>
           <div className="overview-heading">
             <p className="eyebrow">OUR STAY AT A GLANCE</p>
             <h2>30 December — 3 January</h2>
@@ -735,16 +589,6 @@ function App() {
                     <div className="overview-description">
                       {day.description}
                     </div>
-
-                    {day.showHost !== false && (
-                      <div className="overview-owner">
-                        Hosted by{" "}
-                        <strong>
-                          {day.hostLabel ||
-                            day.owners.map((owner) => owner.name).join(" & ")}
-                        </strong>
-                      </div>
-                    )}
 
                     {/* Logistics info notes and activities, interleaved chronologically */}
                     {timelineForDay.map((item) => {
@@ -847,33 +691,6 @@ function App() {
                   </h2>
                   <p className="day-description">{selectedDay.description}</p>
                 </div>
-
-                {selectedDay.showHost !== false && (
-                  <div className="day-hosts">
-                    <div
-                      className={`host-portraits hosts-${selectedDay.owners.length}`}
-                    >
-                      {selectedDay.owners.map((owner, index) => (
-                        <img
-                          key={owner.name}
-                          src={owner.image}
-                          alt={owner.name}
-                          className={`host-portrait host-${index}`}
-                        />
-                      ))}
-                    </div>
-
-                    <div className="owner">
-                      Hosted by{" "}
-                      <strong>
-                        {selectedDay.hostLabel ||
-                          selectedDay.owners
-                            .map((owner) => owner.name)
-                            .join(" & ")}
-                      </strong>
-                    </div>
-                  </div>
-                )}
               </div>
               <button
                 type="button"
