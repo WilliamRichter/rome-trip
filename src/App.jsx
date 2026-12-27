@@ -547,7 +547,6 @@ function App() {
             <p>Here are some things some of us have in mind for the trip.</p>
           </div>
           <div className="overview-heading">
-            <p className="eyebrow">OUR STAY AT A GLANCE</p>
             <h2>30 December — 3 January</h2>
           </div>
 

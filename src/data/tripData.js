@@ -54,14 +54,6 @@ export const staticPlaces = [
 
 export const arrivals = [
   {
-    id: 1,
-    date: "2026-12-30",
-    time: "15:00",
-    people: "Kirsten, Patrik, Kilian, Jordana, William and Paula",
-    detail: "Check in at Horti 14 Borgo Trastevere",
-  },
-
-  {
     id: 2,
     date: "2027-01-03",
     time: "17:20",
