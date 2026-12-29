@@ -566,7 +566,7 @@ function App() {
           <section className="overview-map-section">
             <div className="overview-map-intro">
               <div className="overview-map-heading">
-                <h2>Oh, the places we'll go!</h2>
+                <h2>Where we'll go</h2>
               </div>
             </div>
 
