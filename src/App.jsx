@@ -68,8 +68,6 @@ function App() {
     };
   }, []);
   const { today, focusDay, next, remaining, isPast } = getTripStatus(now, tripDays, allEvents);
-  const [gateFlipped, setGateFlipped] = useState(false);
-  const [revealStarted, setRevealStarted] = useState(false);
   const [isUnlocked, setIsUnlocked] = useState(() => {
     if (typeof window === "undefined") {
       return false;
@@ -109,7 +107,6 @@ function App() {
   });
   const [passwordInput, setPasswordInput] = useState("");
   const [passwordError, setPasswordError] = useState("");
-  const [showRevealTitle, setShowRevealTitle] = useState(false);
   const [addActivityOpen, setAddActivityOpen] = useState(false);
   const [openEventMenu, setOpenEventMenu] = useState(null);
 
@@ -149,12 +146,7 @@ function App() {
 
       setPasswordError("");
       setPasswordInput("");
-      setShowRevealTitle(true);
-
-      window.setTimeout(() => {
-        setShowRevealTitle(false);
-        setIsUnlocked(true);
-      }, 6200);
+      setIsUnlocked(true);
       return;
     }
 
@@ -513,26 +505,6 @@ function App() {
 
     return () => window.clearTimeout(timer);
   }, [addActivityOpen, editingEventId]);
-
-  const revealPhrase = "All roads lead to...".split("");
-
-  if (showRevealTitle) {
-    return (
-      <div className="private-gate private-gate-reveal-screen">
-        <div className="private-gate-reveal-text" aria-live="polite">
-          {revealPhrase.map((letter, index) => (
-            <span
-              key={`${letter}-${index}`}
-              className={`private-gate-reveal-letter${letter === " " ? " is-space" : ""}`}
-              style={{ animationDelay: `${index * 112}ms` }}
-            >
-              {letter === " " ? "\u00A0" : letter}
-            </span>
-          ))}
-        </div>
-      </div>
-    );
-  }
 
   if (!isUnlocked) {
     return (
