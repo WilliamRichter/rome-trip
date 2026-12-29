@@ -20,21 +20,13 @@ export function getTripStatus(now, days, events) {
     .sort((a, b) =>
       a.date.localeCompare(b.date) || a.startTime.localeCompare(b.startTime),
     );
-  const next = scheduled.find(
-    (event) => event.date > today ||
-      (event.date === today && event.startTime >= time),
-  );
   const latest = scheduled.findLast(
     (event) => event.date === today && event.startTime <= time,
   );
-  const minutes = (value) => Number(value.slice(0, 2)) * 60 + Number(value.slice(3, 5));
-  const remaining = next?.date === today ? minutes(next.startTime) - minutes(time) : null;
 
   return {
     today,
     focusDay,
-    next,
-    remaining,
     isPast: (event) => event.date < today ||
       (event.date === today && event.startTime < latest?.startTime),
   };

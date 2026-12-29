@@ -67,7 +67,7 @@ function App() {
       document.removeEventListener("visibilitychange", refresh);
     };
   }, []);
-  const { today, focusDay, next, remaining, isPast } = getTripStatus(now, tripDays, allEvents);
+  const { today, focusDay, isPast } = getTripStatus(now, tripDays, allEvents);
   const [isUnlocked, setIsUnlocked] = useState(() => {
     if (typeof window === "undefined") {
       return false;
@@ -539,27 +539,7 @@ function App() {
     );
   }
 
-  const nextDay = tripDays.find((day) => day.date === next?.date);
   const dayLabel = focusDay.date === today ? "Today" : `${focusDay.weekday} ${focusDay.shortDate}`;
-  const upNext = loadState === "ready" && next && (
-    <section className="up-next">
-      <p className="eyebrow">
-        Up next · {remaining === null
-          ? `${nextDay.weekday} ${nextDay.shortDate}`
-          : remaining === 0 ? "Now" : `In ${remaining} min`}
-      </p>
-      <h2>{next.startTime} · {next.name}</h2>
-      <p>{next.locationName}</p>
-      <div className="event-actions">
-        <Directions place={next} />
-        {(viewMode !== "day" || next.date !== selectedDate) && (
-          <button onClick={() => navigate("day", next.date)}>
-            {next.date === today ? "Today's plan" : "View day"}
-          </button>
-        )}
-      </div>
-    </section>
-  );
 
   return (
     <div className="app">
@@ -575,7 +555,6 @@ function App() {
         </main>
       ) : viewMode === "overview" ? (
         <main className="overview">
-          {upNext}
           <div className="postcard">
             <div className="postcard-inner">
               <div className="postcard-front">
@@ -738,7 +717,6 @@ function App() {
                   <p className="day-description">{selectedDay.description}</p>
                 </div>
               </div>
-              {selectedDate === today && upNext}
 
               <div className="events">
                 {loadState === "ready" && dayTimeline.length === 0 && (

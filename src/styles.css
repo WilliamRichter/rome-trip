@@ -271,30 +271,6 @@ button {
   height: 100%;
 }
 
-.up-next {
-  margin-bottom: 26px;
-  padding: clamp(18px, 4vw, 32px);
-  border-radius: 18px;
-  background: #fffaf3;
-  border-left: 5px solid #963c32;
-  box-shadow: 0 5px 24px #39291a0d;
-  overflow-wrap: anywhere;
-}
-
-.up-next .eyebrow {
-  color: #963c32;
-  text-transform: uppercase;
-}
-
-.up-next h2 {
-  margin: 0;
-  font: 400 clamp(26px, 4vw, 38px)/1.12 Georgia, serif;
-}
-
-.up-next h2 + p {
-  margin: 8px 0 18px;
-}
-
 .past:not(:hover, :focus-within, .selected) {
   opacity: 0.68;
 }
