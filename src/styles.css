@@ -295,7 +295,95 @@ button {
 }
 
 .app {
+  --nav-height: calc(68px + env(safe-area-inset-bottom));
   min-height: 100vh;
+  padding-bottom: var(--nav-height);
+}
+
+.trip-nav {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 1100;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 160px));
+  justify-content: center;
+  height: var(--nav-height);
+  padding-bottom: env(safe-area-inset-bottom);
+  background: #fffaf3;
+  box-shadow: 0 -3px 18px #39291a14;
+}
+
+.trip-nav > * {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 4px;
+  background: transparent;
+  border: 0;
+  border-top: 3px solid transparent;
+  text-decoration: none;
+  color: #55483d;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.trip-nav span {
+  font-size: 21px;
+}
+
+.trip-nav [aria-pressed="true"],
+.day-button[aria-current="date"] {
+  background: #963c3210;
+  color: #963c32;
+  border-top-color: currentColor;
+}
+
+.trip-map {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  height: calc(100dvh - var(--nav-height));
+}
+
+.trip-map h2,
+.trip-status {
+  margin: 0;
+  padding: 14px;
+  text-align: center;
+  font: 22px Georgia, serif;
+}
+
+.trip-map .map {
+  min-height: 0;
+  height: 100%;
+}
+
+.up-next {
+  margin-bottom: 26px;
+  padding: clamp(18px, 4vw, 32px);
+  border-radius: 18px;
+  background: #fffaf3;
+  border-left: 5px solid #963c32;
+  box-shadow: 0 5px 24px #39291a0d;
+  overflow-wrap: anywhere;
+}
+
+.up-next .eyebrow {
+  color: #963c32;
+  text-transform: uppercase;
+}
+
+.up-next h2 {
+  margin: 0;
+  font: 400 clamp(26px, 4vw, 38px)/1.12 Georgia, serif;
+}
+
+.up-next h2 + p {
+  margin: 8px 0 18px;
+}
+
+.past:not(:hover, :focus-within, .selected) {
+  opacity: 0.68;
 }
 
 .eyebrow {
@@ -1123,7 +1211,7 @@ button {
 
   gap: 30px;
 
-  margin-bottom: 40px;
+  margin-bottom: 24px;
 }
 
 .day-header h2 {
@@ -1140,15 +1228,31 @@ button {
 
 .event-actions {
   display: flex;
+  align-items: center;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 8px;
 
   margin-top: 10px;
 }
 
-/* Two links: start from the left */
-.event-actions.has-website {
-  justify-content: flex-start;
+.event-actions button,
+.event-actions .directions {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 24px;
+  border: 1px solid #963c3240;
+  background: transparent;
+  color: #963c32;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.event-actions .directions {
+  background: #963c32;
+  color: white;
 }
 
 /* Only Maps: center it */
@@ -1264,7 +1368,8 @@ button {
 }
 
 .event-time {
-  font-size: 14px;
+  font-size: 18px;
+  color: #963c32;
   font-weight: 700;
 }
 
@@ -1283,8 +1388,9 @@ button {
   margin: 0 0 4px;
 
   font-family: Arial, Helvetica, sans-serif;
-  font-size: 16px;
+  font-size: 19px;
   font-weight: 700;
+  overflow-wrap: anywhere;
 }
 
 .event-details p {
@@ -1303,9 +1409,9 @@ button {
 .event-address {
   margin-top: 3px !important;
 
-  font-size: 11px !important;
+  font-size: 13px !important;
 
-  opacity: 0.5 !important;
+  opacity: 0.75 !important;
 }
 
 .event-link {
@@ -1340,6 +1446,7 @@ button {
 }
 
 .map {
+  isolation: isolate;
   width: 100%;
   height: 100%;
 
@@ -1379,6 +1486,7 @@ button {
    ========================================================= */
 
 .event-form {
+  scroll-margin-top: 96px;
   margin-top: 35px;
 
   padding: 30px;
@@ -1921,15 +2029,15 @@ button {
 }
 
 .add-activity-button {
-  margin: 0 0 24px;
+  margin: 14px 0 24px;
 
   padding: 12px 20px;
 
   border: 0;
   border-radius: 999px;
 
-  background: #963c32;
-  color: white;
+  background: transparent;
+  color: #963c32;
 
   font-size: 13px;
   font-weight: 700;
@@ -1943,7 +2051,7 @@ button {
 
 .add-activity-button:hover {
   transform: translateY(-1px);
-  background: #7f3028;
+  background: #963c3210;
 }
 
 .event-menu-button {
@@ -2072,4 +2180,57 @@ button {
   border-bottom: 1px solid rgba(0, 0, 0, 0.12);
 
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+@media (max-width: 1000px) {
+  .content {
+    display: block;
+  }
+
+  .itinerary-panel {
+    padding: 24px 4vw;
+  }
+}
+
+@media (max-width: 650px) {
+  .day-selector {
+    padding: 0 6px;
+    gap: 2px;
+  }
+
+  .overview {
+    padding-top: 18px;
+  }
+
+  .event-card {
+    padding: 14px;
+    grid-template-columns: 54px minmax(0, 1fr);
+  }
+
+  .event-symbol {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .event-details {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+
+  .event-details h3 {
+    padding-right: 32px;
+  }
+
+  .event-details .event-actions {
+    margin-left: -62px;
+    margin-top: 18px;
+  }
+
+  .event-menu-wrapper {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+  }
 }

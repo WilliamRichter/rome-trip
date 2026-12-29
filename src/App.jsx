@@ -5,6 +5,47 @@ import { SearchBox } from "@mapbox/search-js-react";
 import "./styles.css";
 import TripMap from "./components/TripMap";
 import { categorySymbols } from "./data/categories";
+import { directionsUrl, getTripStatus } from "./lib/trip";
+
+const hotel = staticPlaces.find((place) => place.id === "hotel");
+
+function Directions({ place }) {
+  return (
+    <a
+      className="event-link directions"
+      href={directionsUrl(place)}
+      target="_blank"
+      rel="noopener noreferrer"
+      onClick={(event) => event.stopPropagation()}
+    >
+      Get directions ↗
+    </a>
+  );
+}
+
+async function shareActivity(event) {
+  const text = [
+    event.name,
+    `${event.date} · ${event.startTime} (Rome time)`,
+    event.locationName,
+    event.address,
+    directionsUrl(event),
+  ].filter(Boolean).join("\n");
+
+  if (!navigator.share) {
+    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
+    return;
+  }
+
+  try {
+    await navigator.share({ text });
+  } catch (error) {
+    if (error.name !== "AbortError") {
+      console.error("Could not share activity:", error);
+      alert("Could not share this activity. Please try again.");
+    }
+  }
+}
 
 const SITE_PASSWORD = import.meta.env.VITE_SITE_PASSWORD || "rome2027";
 const ACCESS_KEY = "diedenrichter-site-access";
@@ -15,7 +56,18 @@ function App() {
   const [selectedDate, setSelectedDate] = useState("2026-12-30");
   const [selectedEvent, setSelectedEvent] = useState(null);
   const [allEvents, setAllEvents] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [loadState, setLoadState] = useState("loading");
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const refresh = () => setNow(new Date());
+    const timer = window.setInterval(refresh, 15000);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, []);
+  const { today, focusDay, next, remaining, isPast } = getTripStatus(now, tripDays, allEvents);
   const [gateFlipped, setGateFlipped] = useState(false);
   const [revealStarted, setRevealStarted] = useState(false);
   const [isUnlocked, setIsUnlocked] = useState(() => {
@@ -65,7 +117,7 @@ function App() {
   const formRef = useRef(null);
   const mapboxToken = import.meta.env.VITE_MAPBOX_TOKEN;
 
-  const [form, setForm] = useState({
+  const emptyForm = {
     name: "",
     category: "activity",
     startTime: "",
@@ -74,7 +126,8 @@ function App() {
     websiteUrl: "",
     latitude: "",
     longitude: "",
-  });
+  };
+  const [form, setForm] = useState(emptyForm);
   const selectedDay = tripDays.find((day) => day.date === selectedDate);
   const dayInfo = arrivals.filter((arrival) => arrival.date === selectedDate);
 
@@ -210,11 +263,15 @@ function App() {
       .slice(0, 5);
   }
 
-  const dayEvents = useMemo(() => {
-    return allEvents
-      .filter((event) => event.date === selectedDate)
-      .sort((a, b) => a.startTime.localeCompare(b.startTime));
-  }, [allEvents, selectedDate]);
+  const eventsByDay = useMemo(() => new Map(
+    tripDays.map(({ date }) => [
+      date,
+      allEvents
+        .filter((event) => event.date === date)
+        .sort((a, b) => a.startTime.localeCompare(b.startTime)),
+    ]),
+  ), [allEvents]);
+  const dayEvents = eventsByDay.get(selectedDate);
 
   // Info notes (arrivals/departures) and activities are different types of
   // items, but they should always appear interleaved in one chronological list.
@@ -301,7 +358,7 @@ function App() {
       date: data.date,
       name: data.name,
       category: data.category,
-      startTime: data.start_time,
+      startTime: data.start_time.slice(0, 5),
       locationName: data.location_name,
       address: data.address,
       websiteUrl: data.website_url,
@@ -319,16 +376,7 @@ function App() {
       return [...current, newEvent];
     });
 
-    setForm({
-      name: "",
-      category: "activity",
-      startTime: "",
-      locationName: "",
-      address: "",
-      websiteUrl: "",
-      latitude: "",
-      longitude: "",
-    });
+    setForm(emptyForm);
     setEditingEventId(null);
     setSelectedEvent(data.id);
     setAddActivityOpen(false);
@@ -368,7 +416,7 @@ function App() {
         const formattedEvents = data.map((event) => ({
           id: event.id,
           date: event.date,
-          startTime: event.start_time,
+          startTime: event.start_time.slice(0, 5),
           name: event.name,
           category: event.category,
           locationName: event.location_name,
@@ -381,7 +429,7 @@ function App() {
         setAllEvents(formattedEvents);
       }
 
-      setLoading(false);
+      setLoadState(error ? "error" : "ready");
     }
 
     loadEvents();
@@ -434,7 +482,13 @@ function App() {
     }));
   }
 
-  function openDay(date) {
+  function closeForm() {
+    setAddActivityOpen(false);
+    setEditingEventId(null);
+    setForm(emptyForm);
+  }
+
+  function navigate(mode, date = focusDay.date) {
     window.scrollTo({
       top: 0,
       left: 0,
@@ -443,8 +497,9 @@ function App() {
 
     setSelectedDate(date);
     setSelectedEvent(null);
-    setAddActivityOpen(false);
-    setViewMode("day");
+    setOpenEventMenu(null);
+    closeForm();
+    setViewMode(mode);
   }
   useEffect(() => {
     if (!addActivityOpen || !formRef.current) return;
@@ -512,10 +567,43 @@ function App() {
     );
   }
 
+  const nextDay = tripDays.find((day) => day.date === next?.date);
+  const dayLabel = focusDay.date === today ? "Today" : `${focusDay.weekday} ${focusDay.shortDate}`;
+  const upNext = loadState === "ready" && next && (
+    <section className="up-next">
+      <p className="eyebrow">
+        Up next · {remaining === null
+          ? `${nextDay.weekday} ${nextDay.shortDate}`
+          : remaining === 0 ? "Now" : `In ${remaining} min`}
+      </p>
+      <h2>{next.startTime} · {next.name}</h2>
+      <p>{next.locationName}</p>
+      <div className="event-actions">
+        <Directions place={next} />
+        {(viewMode !== "day" || next.date !== selectedDate) && (
+          <button onClick={() => navigate("day", next.date)}>
+            {next.date === today ? "Today's plan" : "View day"}
+          </button>
+        )}
+      </div>
+    </section>
+  );
+
   return (
     <div className="app">
-      {viewMode === "overview" ? (
+      {loadState !== "ready" && (
+        <p className="trip-status" role="status">
+          {loadState === "loading" ? "Loading activities…" : "Activities unavailable. Refresh to retry."}
+        </p>
+      )}
+      {viewMode === "map" ? (
+        <main className="trip-map">
+          <h2>{dayLabel} · Rome</h2>
+          <TripMap events={eventsByDay.get(focusDay.date)} staticPlaces={staticPlaces} selectedEvent={null} />
+        </main>
+      ) : viewMode === "overview" ? (
         <main className="overview">
+          {upNext}
           <div className="postcard">
             <div className="postcard-inner">
               <div className="postcard-front">
@@ -543,8 +631,7 @@ function App() {
             </div>
           </section>
           <div className="overview-plans-intro">
-            <h2>A few ideas for the trip</h2>
-            <p>Here are some things some of us have in mind for the trip.</p>
+            <h2>Our itinerary</h2>
           </div>
           <div className="overview-heading">
             <h2>30 December — 3 January</h2>
@@ -556,9 +643,7 @@ function App() {
                 (arrival) => arrival.date === day.date,
               );
 
-              const eventsForDay = allEvents.filter(
-                (event) => event.date === day.date,
-              );
+              const eventsForDay = eventsByDay.get(day.date);
 
               const timelineForDay = [
                 ...arrivalsForDay.map((arrival) => ({
@@ -577,7 +662,7 @@ function App() {
                 <button
                   key={day.date}
                   className="overview-day-card"
-                  onClick={() => openDay(day.date)}
+                  onClick={() => navigate("day", day.date)}
                 >
                   <div className="overview-date">
                     <span>{day.weekday}</span>
@@ -621,7 +706,7 @@ function App() {
                       return (
                         <div
                           key={`activity-${event.id}`}
-                          className="overview-item overview-activity"
+                          className={`overview-item overview-activity${isPast(event) ? " past" : ""}`}
                         >
                           <span className="overview-time">
                             {event.startTime}
@@ -639,7 +724,7 @@ function App() {
                       );
                     })}
 
-                    {timelineForDay.length === 0 && (
+                    {loadState === "ready" && timelineForDay.length === 0 && (
                       <div className="overview-empty">Nothing planned yet.</div>
                     )}
                   </div>
@@ -652,26 +737,16 @@ function App() {
         </main>
       ) : (
         <>
-          <div className="detail-navigation">
-            <button
-              className="back-button"
-              onClick={() => setViewMode("overview")}
-            >
-              ← Back to overview
-            </button>
-          </div>
-          <nav className="day-selector">
+          <nav className="day-selector" aria-label="Trip dates">
             {tripDays.map((day) => (
               <button
                 key={day.date}
                 className={
                   selectedDate === day.date ? "day-button active" : "day-button"
                 }
-                onClick={() => {
-                  setSelectedDate(day.date);
-                  setSelectedEvent(null);
-                  setAddActivityOpen(false);
-                }}
+                aria-current={day.date === today ? "date" : undefined}
+                aria-pressed={day.date === selectedDate}
+                onClick={() => navigate("day", day.date)}
               >
                 <span>{day.weekday}</span>
                 <strong>{day.shortDate}</strong>
@@ -683,7 +758,7 @@ function App() {
             <section className="itinerary-panel">
               <div className="day-header">
                 <div>
-                  <p className="eyebrow">TODAY'S PLAN</p>
+                  <p className="eyebrow">{selectedDate === today ? "TODAY'S PLAN" : "DAY PLAN"}</p>
 
                   <h2>
                     {selectedDay.weekday} {selectedDay.shortDate}
@@ -691,16 +766,10 @@ function App() {
                   <p className="day-description">{selectedDay.description}</p>
                 </div>
               </div>
-              <button
-                type="button"
-                className="add-activity-button"
-                onClick={() => setAddActivityOpen((current) => !current)}
-              >
-                {addActivityOpen ? "Cancel" : "+ Add activity"}
-              </button>
+              {selectedDate === today && upNext}
 
               <div className="events">
-                {dayTimeline.length === 0 && (
+                {loadState === "ready" && dayTimeline.length === 0 && (
                   <div className="empty">Nothing planned yet.</div>
                 )}
 
@@ -756,11 +825,7 @@ function App() {
 
                   return (
                     <div
-                      className={
-                        selectedEvent === event.id
-                          ? "event-card selected"
-                          : "event-card"
-                      }
+                      className={`event-card${selectedEvent === event.id ? " selected" : ""}${isPast(event) ? " past" : ""}`}
                       key={`activity-${event.id}`}
                       onClick={() => setSelectedEvent(event.id)}
                     >
@@ -778,24 +843,14 @@ function App() {
                           <p className="event-address">{event.address}</p>
                         )}
 
-                        <div
-                          className={`event-actions ${
-                            event.websiteUrl ? "has-website" : "maps-only"
-                          }`}
-                        >
-                          <a
-                            className="event-link"
-                            href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-                              `${event.locationName} ${event.address || ""}`,
-                            )}`}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            onClick={(clickEvent) =>
-                              clickEvent.stopPropagation()
-                            }
-                          >
-                            Open in Maps ↗
-                          </a>
+                        <div className="event-actions">
+                          <Directions place={event} />
+                          <button onClick={(clickEvent) => {
+                            clickEvent.stopPropagation();
+                            shareActivity(event);
+                          }}>
+                            Share
+                          </button>
 
                           {event.websiteUrl && (
                             <a
@@ -816,6 +871,8 @@ function App() {
                         <button
                           type="button"
                           className="event-menu-button"
+                          aria-label={`Manage ${event.name}`}
+                          aria-expanded={openEventMenu === event.id}
                           onClick={(clickEvent) => {
                             clickEvent.stopPropagation();
 
@@ -883,6 +940,13 @@ function App() {
                 })}
               </div>
 
+              <button
+                type="button"
+                className="add-activity-button"
+                onClick={() => addActivityOpen ? closeForm() : setAddActivityOpen(true)}
+              >
+                {addActivityOpen ? "Cancel" : "+ Add activity"}
+              </button>
               {addActivityOpen && (
                 <form
                   ref={formRef}
@@ -1035,6 +1099,23 @@ function App() {
           </main>
         </>
       )}
+
+      <nav className="trip-nav" aria-label="Trip">
+        <button aria-pressed={viewMode === "day" && selectedDate === focusDay.date}
+          onClick={() => navigate("day")}>
+          <span aria-hidden="true">📅</span>{dayLabel}
+        </button>
+        <button aria-pressed={viewMode === "overview"} onClick={() => navigate("overview")}>
+          <span aria-hidden="true">🗓️</span>All days
+        </button>
+        <button aria-pressed={viewMode === "map"} onClick={() => navigate("map")}>
+          <span aria-hidden="true">🗺️</span>Map
+        </button>
+        <a href={directionsUrl(hotel)} target="_blank" rel="noopener noreferrer"
+          aria-label={`Hotel · Directions to ${hotel.name}`}>
+          <span aria-hidden="true">🏨</span>Hotel
+        </a>
+      </nav>
     </div>
   );
 }

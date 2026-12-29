@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { categorySymbols } from "../data/categories";
+import { directionsUrl } from "../lib/trip";
 
 function createMapIcon(symbol) {
   return L.divIcon({
@@ -42,6 +43,11 @@ function TripMap({
     eventLayer.current = L.layerGroup().addTo(mapInstance.current);
 
     staticLayer.current = L.layerGroup().addTo(mapInstance.current);
+
+    return () => {
+      mapInstance.current.remove();
+      mapInstance.current = null;
+    };
   }, []);
 
   useEffect(() => {
@@ -122,9 +128,7 @@ function TripMap({
         })
         .toUpperCase();
 
-      const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-        `${event.locationName} ${event.address || ""}`,
-      )}`;
+      const mapsUrl = directionsUrl(event);
 
       const websiteLink = event.websiteUrl
         ? `
@@ -173,7 +177,7 @@ function TripMap({
             target="_blank"
             rel="noopener noreferrer"
           >
-            Open in Maps ↗
+            Get directions ↗
           </a>
 
           ${websiteLink}
@@ -214,9 +218,7 @@ function TripMap({
         icon: createMapIcon(symbol),
       });
 
-      const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-        `${place.name} ${place.address || ""}`,
-      )}`;
+      const mapsUrl = directionsUrl(place);
 
       if (onSelectEvent && matchingEvents.length > 0) {
         marker.on("click", () => {
@@ -270,7 +272,7 @@ function TripMap({
             target="_blank"
             rel="noopener noreferrer"
           >
-            Open in Maps ↗
+            Get directions ↗
           </a>
         </div>
       </div>
@@ -289,7 +291,7 @@ function TripMap({
         padding: [40, 40],
       });
     }
-  }, [events, staticPlaces, onSelectEvent]);
+  }, [events, staticPlaces, onSelectEvent, overviewMode]);
 
   useEffect(() => {
     if (!selectedEvent) return;
