@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { categorySymbols } from "../data/categories";
+import { romeSights } from "../data/tripData";
 import { directionsUrl } from "../lib/trip";
 
 function createMapIcon(symbol) {
@@ -44,6 +45,33 @@ function TripMap({
 
     staticLayer.current = L.layerGroup().addTo(mapInstance.current);
 
+    const sightIcon = L.divIcon({
+      className: "map-sight",
+      html: "★",
+      iconSize: [24, 24],
+      popupAnchor: [0, -12],
+    });
+
+    romeSights.forEach((sight) => {
+      L.marker([sight.latitude, sight.longitude], {
+        icon: sightIcon,
+        title: sight.name,
+        zIndexOffset: -1000,
+      })
+        .bindTooltip(sight.name)
+        .bindPopup(`
+          <div class="map-popup">
+            <strong>${sight.name}</strong>
+            <div class="map-popup-actions">
+              <a href="${directionsUrl(sight)}" target="_blank" rel="noopener noreferrer">
+                Get directions ↗
+              </a>
+            </div>
+          </div>
+        `)
+        .addTo(mapInstance.current);
+    });
+
     return () => {
       mapInstance.current.remove();
       mapInstance.current = null;
@@ -60,7 +88,9 @@ function TripMap({
     markers.current = {};
     staticMarkers.current = {};
 
-    const bounds = [];
+    const bounds = overviewMode
+      ? romeSights.map((sight) => [sight.latitude, sight.longitude])
+      : [];
 
     const matchesStaticPlace = (
       place,

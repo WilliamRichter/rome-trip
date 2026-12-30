@@ -31,6 +31,19 @@ export const tripDays = [
   },
 ];
 
+export const romeSights = [
+  { name: "Colosseum", latitude: 41.8902, longitude: 12.4922 },
+  { name: "Roman Forum", latitude: 41.8925, longitude: 12.4853 },
+  { name: "Vatican City · St. Peter’s Square", latitude: 41.9022, longitude: 12.4563 },
+  { name: "Vatican Museums", latitude: 41.9065, longitude: 12.4536 },
+  { name: "Spanish Steps", latitude: 41.9059, longitude: 12.4823 },
+  { name: "Trevi Fountain", latitude: 41.9009, longitude: 12.4833 },
+  { name: "Pantheon", latitude: 41.8986, longitude: 12.4769 },
+  { name: "Piazza Navona", latitude: 41.8992, longitude: 12.4731 },
+  { name: "Castel Sant’Angelo", latitude: 41.9031, longitude: 12.4663 },
+  { name: "Piazza del Popolo", latitude: 41.9109, longitude: 12.4764 },
+];
+
 export const staticPlaces = [
   {
     id: "hotel",
